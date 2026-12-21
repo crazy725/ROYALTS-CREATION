@@ -5,7 +5,12 @@ import { submitEnquiry } from "./lib/enquiry.js";
 import { site } from "./config/site.js";
 import "./App.css";
 
-const slides = ["/videos/hero-lights.mp4", "/videos/hero-crowd.mp4", "/videos/hero-stage.mp4", "/videos/hero-festival.mp4"];
+const slides = [
+  { src: "/videos/hero-dj-indian.mp4", label: "DJ parties & nightlife", poster: "/videos/hero-dj-indian-poster.jpg" },
+  { src: "/videos/hero-corporate-indian.mp4", label: "Corporate events & conferences", poster: "/videos/hero-corporate-indian-poster.jpg" },
+  { src: "https://videos.pexels.com/video-files/16047387/16047387-hd_1920_1080_25fps.mp4", label: "Indian wedding celebration", poster: "https://images.pexels.com/photos/36248926/pexels-photo-36248926.jpeg?auto=compress&cs=tinysrgb&w=1920" },
+  { src: "/videos/hero-college-fest-indian.mp4", label: "Indian college fest & packed live crowd", poster: "/videos/hero-college-fest-indian-poster.jpg" },
+];
 const serviceImages = Array.from({ length: 9 }, (_, i) => `/images/services/service-${i + 1}.webp`);
 
 const services = [
@@ -87,7 +92,7 @@ const pageDescriptions = {
   "/": "Royalt's Creation brings event planning, production, artists and on-ground teams together for live experiences, college festivals, corporate events and celebrations in Bengaluru.",
   "/services": "Explore Royalt's Creation's event production, stage and lighting, visual production, talent, workforce and event management capabilities.",
   "/our-works": "Explore Royalt's Creation event films, project stories and verified collaborators.",
-  "/about": "Learn about Royalt's Creation, a Bengaluru-based event production and management company established in 2025.",
+  "/about": "Learn about Royalt's Creation, a Bengaluru-based event production and management company established in 2023.",
   "/work-together": "Share your event brief with Royalt's Creation for event planning, production support, talent coordination and brand experiences.",
   "/contact": "Contact Royalt's Creation in Bengaluru for event enquiries, production requirements, collaborations and general information.",
 };
@@ -223,7 +228,7 @@ function Footer({ navigate }) {
         <div className="footer-brand-block">
           <img src={logo} alt="Royalt's Creation" className="footer-logo" />
           <p>Bringing Every Element Together.</p>
-          <span>Bengaluru, India · Since 2025</span>
+          <span>Bengaluru, India · Since 2023</span>
         </div>
         <div className="footer-column">
           <span className="footer-label">EXPLORE</span>
@@ -233,17 +238,13 @@ function Footer({ navigate }) {
         </div>
         <div className="footer-column">
           <span className="footer-label">GET IN TOUCH</span>
-          <a href="mailto:info@royaltscreation.com">Official: info@royaltscreation.com</a>
-          <a href="mailto:royaltscreation@gmail.com">royaltscreation@gmail.com</a>
-          <a href="tel:+918618937543">Official: +91 86189 37543</a>
-          <a href="https://wa.me/918618937543" target="_blank" rel="noreferrer">WhatsApp +91 86189 37543</a>
-          <a href="tel:+918092262811">+91 80922 62811</a>
-          <a href="https://wa.me/918092262811" target="_blank" rel="noreferrer">WhatsApp +91 80922 62811</a>
+          <a href="mailto:info@royaltscreation.com">info@royaltscreation.com</a>
+          <div className="footer-contact-numbers"><span>+91 86189 37543</span><span>+91 80922 62811</span></div>
         </div>
         <div className="footer-column">
           <span className="footer-label">FOLLOW ALONG</span>
-          <a href="https://www.instagram.com/royalts.experiences/" target="_blank" rel="noreferrer">Instagram </a>
-          <a href="/contact" onClick={(e) => handleLink(e, "/contact")}>Contact information</a>
+          <a href="https://www.instagram.com/royalts.experiences/" target="_blank" rel="noreferrer">Instagram</a>
+          <span className="footer-gstin">GSTIN: 29QBXPS9514M2ZX</span>
         </div>
       </div>
       <div className="footer-bottom">
@@ -303,7 +304,20 @@ function HeroSlideshow() {
               opacity: { duration: 1 },
               scale: { duration: 4.5, ease: "linear" },
             }}
-          ><video className="hero-background-video" key={slides[active]} autoPlay muted loop playsInline preload="auto"><source src={slides[active]} type="video/mp4" /></video></motion.div>
+          ><video
+            className="hero-background-video"
+            key={slides[active].src}
+            autoPlay muted loop playsInline preload="metadata"
+            poster={slides[active].poster}
+            onError={(event) => {
+              const video = event.currentTarget;
+              video.pause();
+              video.querySelector("source")?.remove();
+              video.removeAttribute("src");
+              video.load();
+              video.classList.add("hero-video-unavailable");
+            }}
+          ><source src={slides[active].src} type="video/mp4" /></video></motion.div>
         </AnimatePresence>
       </div>
 
@@ -335,13 +349,13 @@ function HeroSlideshow() {
         className="hero-slide-indicators home-hero-indicators"
         aria-label="Choose hero video"
       >
-        {slides.map((image, index) => (
+        {slides.map((slide, index) => (
           <button
-            key={image}
+            key={slide.src}
             type="button"
             className={index === active ? "hero-dot active" : "hero-dot"}
             onClick={() => setActive(index)}
-            aria-label={`Show event video ${index + 1}`}
+            aria-label={`Show ${slide.label} video`}
             aria-pressed={index === active}
           />
         ))}
@@ -442,51 +456,87 @@ function HomePage({ navigate }) {
 
       <ServicePreview navigate={navigate} />
 
-      <section className="home-about section-pad" id="about">
-        <div className="content-wrap home-about-layout">
+      <section className="home-about section-pad home-visual-story" id="about">
+        <div className="content-wrap story-editorial">
+          <div className="story-editorial-heading">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65 }}
+            >
+              <Eyebrow>ROYALT’S CREATION · BENGALURU, INDIA</Eyebrow>
+              <h2>Different occasions.<br /><em>One unforgettable feeling.</em></h2>
+            </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+            >
+              From boardrooms to dance floors, campus celebrations to wedding days — we bring every moving part together to make the moment matter.
+            </motion.p>
+          </div>
+
           <motion.div
-            className="home-about-brand-panel"
-            initial={{ opacity: 0, x: -28 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            className="story-editorial-grid"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="brand-panel-glow" aria-hidden="true" />
-            <div className="brand-panel-main">
-              <div className="brand-panel-mascot-wrap">
-                <img src="/images/brand/royalts-mascot.png" alt="Royalt’s Creation mascot presenting the company" className="brand-panel-mascot" />
-              </div>
-              <div className="brand-panel-info">
-                <p className="brand-panel-kicker">MEET ROYALT’S CREATION</p>
-                <h3>ROYALT’S<br /><em>CREATION</em></h3>
-                <p className="brand-panel-tagline">Creating Experiences That Bring People Together</p>
-                <div className="brand-panel-details">
-                  <div><span aria-hidden="true">📍</span><strong>Bengaluru, India</strong></div>
-                  <div><span aria-hidden="true">🗓️</span><strong>Established {site.foundingYear}</strong></div>
-                  <div><span aria-hidden="true">🎭</span><strong>Events · Production · Experiences</strong></div>
-                </div>
-              </div>
-            </div>
-            <div className="brand-panel-foot"><span>WE CONCEPTUALISE</span><span>WE CURATE</span><span>WE PRODUCE</span><span>WE EXECUTE</span></div>
+            <figure className="story-tile story-tile-corporate">
+              <img
+                src="/images/home/corporate-estic-2026.webp"
+                alt="Speaker addressing a large audience at ESTIC 2026"
+                loading="lazy"
+              />
+              <span className="story-tile-kicker">CORPORATE</span>
+              <figcaption><strong>Ideas that move business forward.</strong><small>Conferences · launches · leadership meets</small></figcaption>
+            </figure>
+            <figure className="story-tile story-tile-dj">
+              <img
+                src="/images/home/live-event-red-guitar.webp"
+                alt="Live musician performing with a guitar under dramatic red stage lighting"
+                loading="lazy"
+              />
+              <span className="story-tile-kicker">LIVE EVENT</span>
+              <figcaption><strong>Energy that fills the room.</strong><small>DJ nights · artists · live experiences</small></figcaption>
+            </figure>
+            <figure className="story-tile story-tile-campus">
+              <img
+                src="/images/home/campus-dj-rhea.webp"
+                alt="DJ performing for a crowd at a live Indian campus-style event"
+                loading="lazy"
+              />
+              <span className="story-tile-kicker">CAMPUS</span>
+              <figcaption><strong>Big moments for young crowds.</strong><small>College fests · pro-nights · cultural events</small></figcaption>
+            </figure>
+            <figure className="story-tile story-tile-wedding">
+              <img
+                src="https://images.pexels.com/photos/36248926/pexels-photo-36248926/free-photo-of-elegant-indian-wedding-couple-celebration-at-night.jpeg?auto=compress&cs=tinysrgb&w=1100"
+                alt="Indian bride and groom celebrating beneath wedding lights"
+                loading="lazy"
+              />
+              <span className="story-tile-kicker">WEDDINGS</span>
+              <figcaption><strong>Celebrations made personal.</strong><small>Weddings · receptions · special occasions</small></figcaption>
+            </figure>
           </motion.div>
 
           <motion.div
-            className="home-about-copy"
-            initial={{ opacity: 0, x: 28 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            className="story-editorial-cta"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.65 }}
           >
-            <Eyebrow>ABOUT ROYALT'S CREATION</Eyebrow>
-            <h2>Every moving part.<br /><em>One experience.</em></h2>
-            <p>Royalt's Creation is a Bengaluru-based event production and management company. We bring planning, production, artists, equipment and people into one coordinated approach — so every element has a place and every moment has room to come alive.</p>
-            <p>From college festivals and live shows to corporate events, brand experiences, parties and celebrations, we work across the details behind the experience and the energy people come for.</p>
-            <div className="home-about-stats">
-              <div><strong>2025</strong><span>Established</span></div>
-              <div><strong>NINE</strong><span>Service capabilities</span></div>
-              <div><strong>ONE</strong><span>Connected approach</span></div>
+            <div className="story-cta-mark"><img src={logo} alt="Royalt’s Creation logo" /></div>
+            <div className="story-cta-copy">
+              <Eyebrow light>BEHIND EVERY MOMENT</Eyebrow>
+              <h3>There’s a team, a plan<br />and a story worth knowing.</h3>
+              <p>Meet the people and the thinking behind Royalt’s Creation.</p>
             </div>
-            <a className="text-link text-link-light" href="/about" onClick={(e) => handleLink(e, "/about")}>Discover our approach</a>
+            <a className="button button-primary story-cta-button" href="/about" onClick={(e) => handleLink(e, "/about")}>Explore our story <span aria-hidden="true">↗</span></a>
           </motion.div>
         </div>
       </section>
@@ -587,7 +637,7 @@ function ServicesPage({ navigate }) {
             {services.map((service, index) => (
               <motion.article className="service-round-card" key={service.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.45, delay: (index % 3) * 0.05 }}>
                 <div className="service-round-image"><img src={serviceImages[index]} alt={service.title} loading="lazy" /></div>
-                <h2 id={service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}>{service.number} · {service.title}</h2>
+                <h2 id={service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}>{service.title}</h2>
                 <p className="service-round-description">{service.description}</p>
                 <ul className="service-round-includes">{service.includes.map((item) => <li key={item}>{item}</li>)}</ul>
                 <a className="service-enquire-link" href={`/work-together?service=${encodeURIComponent(service.title)}`} onClick={(e) => handleLink(e, `/work-together?service=${encodeURIComponent(service.title)}`)}>Enquire about this service</a>
@@ -597,11 +647,32 @@ function ServicesPage({ navigate }) {
         </div>
       </section>
 
-      <section className="services-video-showcase section-pad">
+      <section className="services-process-section section-pad">
         <div className="content-wrap">
-          <div className="services-video-heading"><Eyebrow light>EVENTS · PEOPLE · EXPERIENCES</Eyebrow><h2>Our work, <em>in motion.</em></h2><p>From the first beat to the final cue, explore the atmosphere our teams help create.</p></div>
-          <div className="services-video-grid">
-            {[{src:"/videos/services-live-1.mp4",title:"Live experiences"},{src:"/videos/services-live-2.mp4",title:"Artist & DJ moments"},{src:"/videos/services-live-3.mp4",title:"Stage & production"}].map(v=><article className="services-video-card" key={v.src}><video controls playsInline preload="metadata"><source src={v.src} type="video/mp4" /></video><h3>{v.title}</h3></article>)}
+          <div className="services-process-heading">
+            <Eyebrow light>FROM BRIEF TO EXPERIENCE</Eyebrow>
+            <h2>One team. <em>Every detail.</em></h2>
+            <p>A clear, connected approach keeps the creative vision, production and people moving together.</p>
+          </div>
+          <div className="services-process-grid">
+            <article className="services-process-card">
+              <div className="services-process-icon" aria-hidden="true">✳</div>
+              <h3>Concept & planning</h3>
+              <p>We understand the brief, shape the experience and map out the details that make the event work.</p>
+              <span className="services-process-meta">VISION · STRATEGY · COORDINATION</span>
+            </article>
+            <article className="services-process-card">
+              <div className="services-process-icon" aria-hidden="true">⌁</div>
+              <h3>Creative & production</h3>
+              <p>We bring together the right people, technical elements and production plan for the occasion.</p>
+              <span className="services-process-meta">DESIGN · TALENT · TECHNICAL</span>
+            </article>
+            <article className="services-process-card">
+              <div className="services-process-icon" aria-hidden="true">↗</div>
+              <h3>Delivery & experience</h3>
+              <p>Our teams coordinate on the ground, manage the moving parts and keep every moment on track.</p>
+              <span className="services-process-meta">PEOPLE · EXECUTION · EXPERIENCE</span>
+            </article>
           </div>
         </div>
       </section>
@@ -618,30 +689,109 @@ function ServicesPage({ navigate }) {
 
 function ProjectsPage({ navigate }) {
   const handleLink = useInternalLink(navigate);
-  const films = [
-    { src: "/videos/portfolio-film-1.mp4", title: "Live crowd & festival energy", note: "A real look at the atmosphere from the audience." },
-    { src: "/videos/portfolio-film-2.mp4", title: "Artist & stage moments", note: "Performance moments from a live show." },
-    { src: "/videos/portfolio-film-3.mp4", title: "DJ & nightlife experiences", note: "Music, lighting and the energy of the room." },
-    { src: "/videos/portfolio-film-4.mp4", title: "Production & show atmosphere", note: "Stage lighting and event production in motion." },
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [selectedProject, setSelectedProject] = useState(null);
+  const videoManifest = [
+    {"src": "/videos/works/corporate-01.mp4", "poster": "/videos/works/corporate-01.jpg", "category": "corporate", "title": "Conference & production moments"},
+    {"src": "/videos/works/corporate-02.mp4", "poster": "/videos/works/corporate-02.jpg", "category": "production", "title": "Conference & production moments"},
+    {"src": "/videos/works/corporate-03.mp4", "poster": "/videos/works/corporate-03.jpg", "category": "corporate", "title": "Corporate event atmosphere"},
+    {"src": "/videos/works/live-01.mp4", "poster": "/videos/works/live-01.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/live-02.mp4", "poster": "/videos/works/live-02.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/live-03.mp4", "poster": "/videos/works/live-03.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/live-04.mp4", "poster": "/videos/works/live-04.jpg", "category": "festival", "title": "Live music performance"},
+    {"src": "/videos/works/live-05.mp4", "poster": "/videos/works/live-05.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/live-06.mp4", "poster": "/videos/works/live-06.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/live-07.mp4", "poster": "/videos/works/live-07.jpg", "category": "live", "title": "Live music performance"},
+    {"src": "/videos/works/dj-01.mp4", "poster": "/videos/works/dj-01.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-02.mp4", "poster": "/videos/works/dj-02.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-03.mp4", "poster": "/videos/works/dj-03.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-04.mp4", "poster": "/videos/works/dj-04.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-05.mp4", "poster": "/videos/works/dj-05.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-06.mp4", "poster": "/videos/works/dj-06.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-07.mp4", "poster": "/videos/works/dj-07.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-08.mp4", "poster": "/videos/works/dj-08.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-09.mp4", "poster": "/videos/works/dj-09.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-10.mp4", "poster": "/videos/works/dj-10.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-11.mp4", "poster": "/videos/works/dj-11.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-12.mp4", "poster": "/videos/works/dj-12.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-13.mp4", "poster": "/videos/works/dj-13.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-14.mp4", "poster": "/videos/works/dj-14.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-15.mp4", "poster": "/videos/works/dj-15.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-16.mp4", "poster": "/videos/works/dj-16.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-17.mp4", "poster": "/videos/works/dj-17.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-18.mp4", "poster": "/videos/works/dj-18.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/dj-19.mp4", "poster": "/videos/works/dj-19.jpg", "category": "dj", "title": "DJ & nightlife atmosphere"},
+    {"src": "/videos/works/college-01.mp4", "poster": "/videos/works/college-01.jpg", "category": "college", "title": "College fest energy"},
+    {"src": "/videos/works/games-01.mp4", "poster": "/videos/works/games-01.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-02.mp4", "poster": "/videos/works/games-02.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-03.mp4", "poster": "/videos/works/games-03.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-04.mp4", "poster": "/videos/works/games-04.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-05.mp4", "poster": "/videos/works/games-05.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-06.mp4", "poster": "/videos/works/games-06.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-07.mp4", "poster": "/videos/works/games-07.jpg", "category": "games", "title": "Interactive event game"},
+    {"src": "/videos/works/games-08.mp4", "poster": "/videos/works/games-08.jpg", "category": "games", "title": "Interactive event game"},
   ];
+  const categoryInfo = [
+    { id: "all", label: "All experiences", intro: "A complete look at the events, performances and experiences in our collection." },
+    { id: "corporate", label: "Corporate", intro: "Conferences, professional gatherings and business events, supported from room setup to show flow." },
+    { id: "production", label: "Production", intro: "The technical side of live events: stage, sound, lighting and show operations." },
+    { id: "live", label: "Live music", intro: "Live singers, musicians and performances that bring audiences together." },
+    { id: "dj", label: "DJ & nightlife", intro: "High-energy DJ sets, nightlife experiences and crowd moments." },
+    { id: "college", label: "College fests", intro: "Campus celebrations, student communities and festival energy." },
+    { id: "festival", label: "Festivals", intro: "Cultural celebrations, public festivities and shared community moments." },
+    { id: "games", label: "Games & engagement", intro: "Interactive game zones, team activities and guest engagement experiences." },
+  ];
+  const activeInfo = categoryInfo.find((item) => item.id === activeCategory) || categoryInfo[0];
+  const visibleVideos = videoManifest.filter((video) => activeCategory === "all" || video.category === activeCategory);
+  const categoryLabels = { corporate: "Corporate", production: "Production", live: "Live music", dj: "DJ & nightlife", college: "College fest", games: "Games & engagement", festival: "Festivals" };
+  const videoTitles = {
+    corporate: "Corporate gathering",
+    production: "Event production in action",
+    live: "Live music & performances",
+    dj: "DJ & nightlife experience",
+    college: "College fest atmosphere",
+    games: "Interactive games & entertainment",
+    festival: "Festival celebration",
+  };
+  const videosForDisplay = visibleVideos.map((video) => ({
+    ...video,
+    displayTitle: video.title || videoTitles[video.category] || "Event highlights",
+  }));
   const workItems = [
-    { title: "Broka Party", organisation: "Royalt’s Creation", venue: "Brew Factory, Bengaluru", type: "Nightlife & entertainment", image: "", alt: "", role: "Event Organiser · Head of All Departments · Artist Manager", description: "Conceptualised and executed a large-scale rooftop entertainment experience, coordinating departments, artists, production, marketing, workforce and end-to-end event operations.", details: [["Attendance", "Approximately 700 guests"], ["Artists", "2 DJs and 1 live singer"], ["Special feature", "Rooftop Bike Raving"]] },
-    { title: "Selected Nightlife Experiences", organisation: "Magique", venue: "Magique, Bengaluru", type: "Nightlife & entertainment", image: "", alt: "", role: "Party Creator · Event Organiser · Theme Designer · Marketing & Experience Curator", description: "Curated and contributed to multiple nightlife experiences, shaping party concepts and themes while supporting marketing, event coordination and audience engagement.", events: ["Dev and Friends", "The Big Fat Takeover by Lost Soul", "Dakku Duo", "The Mayem", "Zaya Tribe", "Gulab Gang", "Areo Room 404", "Gabru Boys", "Rich Boys Exclusive by Lost Soul", "The Dark Affair"] },
-    { title: "Wedding Experiences", organisation: "Abhinava Weddings", venue: "Multiple premium resorts across Bengaluru", type: "Weddings & celebrations", image: "", alt: "", role: "Workforce Manager · Theme Designer · Live Games Production Lead", description: "Managed workforce and theme design across wedding events, contributing to conceptualisation, production, setup and the execution of interactive live games and guest entertainment.", details: [["Projects", "Approximately 3–7 weddings"]] },
-    { title: "Witfluence & Professional Events", organisation: "Abhinava Events", venue: "Radisson Blu / Four Seasons, Bengaluru", type: "Corporate & professional", image: "", alt: "", role: "Workforce Manager · Theme Designer · Event & Production Coordinator", description: "Supported workforce management, creative themes, production and event coordination for Witfluence, alongside logistics and doctor hospitality for medical events." },
-    { title: "International Bengaluru Film Festival", organisation: "Macware Technologies", venue: "Orion Mall, Bengaluru", type: "Festival website support", image: "", alt: "", role: "Website content management · Event information updates", description: "Supported website content management and event information updates, helping keep festival programme details and visitor-facing information accurate and current.", details: [["Focus", "Website content management and event information updates"]] },
-    { title: "NCDP Medical Event", organisation: "NCDP", venue: "Ramaiah Medical Institution, Bengaluru", type: "Medical & conferences", image: "", alt: "", role: "Logistics Coordinator · Doctor Hospitality Host", description: "Coordinated logistics and doctor hospitality for a two-day medical event, including guest reception, delegate coordination and on-ground arrangements.", details: [["Duration", "2 days"], ["Attendance", "Approximately 800–1,000 delegates"]] },
-    { title: "Corporate Inauguration", organisation: "KAS Silicons", venue: "Fiestaa Resort & Events Venue", type: "Corporate & professional", image: "", alt: "", role: "Event Coordinator · Theme Designer · Production Coordinator · Workforce Manager · Artist & Anchor Manager", description: "Coordinated a full-day corporate inauguration and resort celebration, overseeing theme design, production, catering, artists, anchors, workforce and event execution.", details: [["Event hours", "9:00 AM – 3:00 AM (next day)"]] },
-    { title: "Private Events & Celebrations", organisation: "Independent projects & collaborations", venue: "Multiple venues", type: "Weddings & celebrations", image: "", alt: "", role: "Event Organiser · Party Curator · Production Coordinator", description: "Organised and contributed to private, wedding and corporate celebrations, supporting creative concepts, entertainment, production and event coordination.", details: [["Projects", "Approximately 8–10 events"]] },
-    { title: "Kityko", organisation: "Event curation & marketing", venue: "Kityko, The Lalit Ashok, Bengaluru", type: "Nightlife & entertainment", image: "", alt: "", role: "Marketing Manager · Event Curator", description: "Supported event marketing, audience engagement and experience coordination for nightlife events at Kityko." },
-    { title: "Event & Operational Assignments", organisation: "Macware Technologies", venue: "Multiple assignments", type: "Festivals & conferences", image: "", alt: "", role: "Technical Support · Workforce Manager · Backend Operations · Guest Relations · Floor Management", description: "Contributed to multiple event and operational assignments, covering technical support, workforce management, backend operations, guest relations and on-ground coordination.", details: [["Assignments", "Approximately 10–15"], ["Featured project", "International Bengaluru Film Festival"]] },
+    { title: "Broka Party", organisation: "Royalt’s Creation", venue: "Brew Factory, Bengaluru", type: "Nightlife & entertainment", role: "Event Organiser · Head of All Departments · Artist Manager", description: "A rooftop entertainment experience bringing together music, people and a high-energy atmosphere. The event involved coordinating multiple teams and keeping the experience moving from planning through execution.", details: [["Attendance", "Approximately 700 guests"], ["Artists", "2 DJs and 1 live singer"], ["Highlight", "Rooftop Bike Raving"]] },
+    { title: "Selected Nightlife Experiences", organisation: "Magique", venue: "Magique, Bengaluru", type: "Nightlife & entertainment", role: "Party Creator · Event Organiser · Theme Designer · Marketing & Experience Curator", description: "A collection of nightlife concepts shaped around distinct themes, artist line-ups and audience experiences. Contributions included event curation, marketing and coordination.", events: ["Dev and Friends", "The Big Fat Takeover by Lost Soul", "Dakku Duo", "The Mayem", "Zaya Tribe", "Gulab Gang", "Areo Room 404", "Gabru Boys", "Rich Boys Exclusive by Lost Soul", "The Dark Affair"] },
+    { title: "Wedding Experiences", organisation: "Abhinava Weddings", venue: "Multiple premium resorts across Bengaluru", type: "Weddings & celebrations", role: "Workforce Manager · Theme Designer · Live Games Production Lead", description: "Supported wedding celebrations through workforce planning, theme design, production coordination and interactive guest entertainment.", details: [["Projects", "Approximately 3–7 weddings"]] },
+    { title: "Witfluence & Professional Events", organisation: "Abhinava Events", venue: "Radisson Blu / Four Seasons, Bengaluru", type: "Corporate & professional", role: "Workforce Manager · Theme Designer · Event & Production Coordinator", description: "Supported professional event delivery through workforce management, creative themes, production coordination and on-ground event operations." },
+    { title: "International Bengaluru Film Festival", organisation: "Macware Technologies", venue: "Orion Mall, Bengaluru", type: "Festival & cultural event", role: "Website Content Management · Event Information Updates", description: "Supported festival website content and visitor-facing programme updates, helping keep event information organised and accessible." , details: [["Contribution", "Website content management and event information updates"]] },
+    { title: "NCDP Medical Event", organisation: "NCDP", venue: "Ramaiah Medical Institution, Bengaluru", type: "Medical & conferences", role: "Logistics Coordinator · Doctor Hospitality Host", description: "Coordinated delegate logistics, guest reception and doctor hospitality for a multi-day professional medical gathering.", details: [["Duration", "2 days"], ["Attendance", "Approximately 800–1,000 delegates"]] },
+    { title: "Corporate Inauguration", organisation: "KAS Silicons", venue: "Fiestaa Resort & Events Venue", type: "Corporate & professional", role: "Event Coordinator · Theme Designer · Production Coordinator · Workforce Manager · Artist & Anchor Manager", description: "A full-day corporate inauguration and resort celebration involving theme design, production, catering, artists, anchors, workforce and event-day coordination.", details: [["Event hours", "9:00 AM – 3:00 AM (next day)"]] },
+    { title: "Private Events & Celebrations", organisation: "Independent projects & collaborations", venue: "Multiple venues", type: "Weddings & celebrations", role: "Event Organiser · Party Curator · Production Coordinator", description: "A range of private celebrations and event collaborations, supporting creative concepts, entertainment, production and event coordination.", details: [["Projects", "Approximately 8–10 events"]] },
+    { title: "Kityko", organisation: "Event curation & marketing", venue: "Kityko, The Lalit Ashok, Bengaluru", type: "Nightlife & entertainment", role: "Marketing Manager · Event Curator", description: "Supported event marketing, audience engagement and experience coordination for nightlife events at Kityko." },
+    { title: "Event & Operational Assignments", organisation: "Macware Technologies", venue: "Multiple assignments", type: "Festivals & conferences", role: "Technical Support · Workforce Manager · Backend Operations · Guest Relations · Floor Management", description: "Contributed to multiple event and operational assignments, including technical support, workforce management, backend operations, guest relations and floor management.", details: [["Assignments", "Approximately 10–15"], ["Featured project", "International Bengaluru Film Festival"]] },
   ];
   const collaborators = [
-    { name: "Abhinava Events", logo: "https://abhinavaevents.com/wp-content/uploads/2026/03/AEPL.png", url: "https://abhinavaevents.com/", label: "Official website" },
-    { name: "Bengaluru International Film Festival", logo: "https://biffes.org/frontend/images/logo/biffeslogo1.png", url: "https://www.biffes.org/", label: "Official website", instagram: "https://www.instagram.com/biffesblr/" },
-    { name: "Magique", logo: "/images/logos/magique-logo.png" },
-    { name: "Kityko", logo: "/images/logos/kityko-logo.png" },
-  ];
+  {
+    name: "Abhinava Events",
+    logo: "https://abhinavaevents.com/wp-content/uploads/2026/03/AEPL.png",
+    url: "https://abhinavaevents.com/",
+    label: "Official website",
+  },
+  {
+    name: "Bengaluru International Film Festival",
+    logo: "/images/logos/biffes-logo.webp",
+    url: "https://www.biffes.org/",
+    label: "Official website",
+    instagram: "https://www.instagram.com/biffesblr/",
+  },
+  {
+    name: "Magique",
+    logo: "/images/logos/magique-logo.png",
+  },
+  {
+    name: "Kityko",
+    logo: "/images/logos/kityko-logo.png",
+  },
+];
   return (
     <PageFrame activePath="/our-works" navigate={navigate} className="projects-page">
       <section className="inner-hero projects-inner-hero">
@@ -657,12 +807,21 @@ function ProjectsPage({ navigate }) {
 
       <section className="portfolio-film-section section-pad">
         <div className="content-wrap">
-          <div className="portfolio-film-heading"><Eyebrow>MOMENTS FROM THE FLOOR</Eyebrow><h2>Watch the moments.<br /><em>Feel the atmosphere.</em></h2><p>Clips shared with Royalt’s Creation, selected to give you a direct look at live performances, crowds and event production.</p></div>
-          <div className="portfolio-film-grid">
-            {films.map((film) => (
-              <article className="portfolio-film-card" key={film.src}>
-                <video controls playsInline preload="metadata"><source src={film.src} type="video/mp4" /></video>
-                <h3>{film.title}</h3><p>{film.note}</p>
+          <div className="portfolio-film-heading"><Eyebrow>MOMENTS FROM THE FLOOR</Eyebrow><h2>Real events.<br /><em>Real experiences.</em></h2><p>Explore moments from the events, performances and interactive experiences we help bring to life.</p></div>
+          <div className="works-category-tabs" role="group" aria-label="Filter event videos">
+            {categoryInfo.map((category) => <button key={category.id} type="button" className={activeCategory === category.id ? "works-category-tab active" : "works-category-tab"} aria-pressed={activeCategory === category.id} onClick={() => setActiveCategory(category.id)}>{category.label}</button>)}
+          </div>
+          {activeCategory === "corporate" && <div className="works-corporate-gallery" aria-label="Corporate event photography">
+            <figure><img src="/images/works/corporate-networking.webp" alt="Corporate networking reception in a hotel ballroom" loading="lazy" /><figcaption>Corporate networking & gala gatherings</figcaption></figure>
+            <figure><img src="/images/works/corporate-conference.webp" alt="Conference audience facing a professional event stage" loading="lazy" /><figcaption>Conferences & professional summits</figcaption></figure>
+            <figure><img src="/images/works/corporate-banquet.webp" alt="Formal corporate banquet and guest reception" loading="lazy" /><figcaption>Formal receptions & celebrations</figcaption></figure>
+          </div>}
+          <div className="works-filter-intro"><span>{activeInfo.label}</span><p>{activeInfo.intro}</p></div>
+          <div className="portfolio-film-grid works-video-grid">
+            {videosForDisplay.map((video) => (
+              <article className="portfolio-film-card works-video-card" key={video.src}>
+                <div className="works-video-frame"><video controls playsInline preload="none" poster={video.poster}><source src={video.src} type="video/mp4" /></video></div>
+                <div className="works-video-caption"><span className="works-video-category">{categoryLabels[video.category]}</span><h3>{video.displayTitle}</h3><p>Event footage · Royalt’s Creation portfolio</p></div>
               </article>
             ))}
           </div>
@@ -671,15 +830,41 @@ function ProjectsPage({ navigate }) {
 
       <section className="projects-gallery-section section-pad">
         <div className="content-wrap">
-          <SectionTitle eyebrow="PROJECT STORIES" title="Different events." accent="One thoughtful approach." copy="A selection of events, productions and experiences brought to life through creative direction, coordination and on-ground execution." />
-          <div className="work-story-grid">
-            {workItems.map((item, index) => (
-              <motion.article className="work-story-card" key={item.title} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.55, delay: (index % 3) * 0.06 }}>
-                {item.image ? <div className="work-story-image"><img src={item.image} alt={item.alt || item.title} loading="lazy" /></div> : <div className="work-story-text-mark" aria-hidden="true"><span>ROYALT’S CREATION</span><strong>{item.type}</strong></div>}
-                <div className="work-story-copy"><span className="work-story-type">{item.type}</span><h3>{item.title}</h3><p className="work-story-organisation">{item.organisation}</p><p>{item.description}</p><div className="work-story-role"><strong>Role & contribution</strong><span>{item.role}</span></div>{item.venue && <div className="work-story-venue"><strong>Venue</strong><span>{item.venue}</span></div>}{item.details && <div className="work-story-facts">{item.details.map(([label, value]) => <div key={label}><strong>{label}</strong><span>{value}</span></div>)}</div>}{item.events && <div className="work-story-events"><strong>Selected event concepts</strong><div>{item.events.map((event) => <span key={event}>{event}</span>)}</div></div>}</div>
+          <SectionTitle eyebrow="PROJECT STORIES" title="The work behind" accent="the moments." copy="Beyond the highlight reel: a closer look at the events, responsibilities and teams behind each experience." />
+          <div className="work-story-grid works-story-grid">
+            {workItems.map((item) => (
+              <motion.article className="work-story-card works-story-card" key={item.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.4 }}>
+                <div className="work-story-copy">
+                  <div className="works-story-meta"><span className="work-story-type">{item.type}</span><span className="works-story-client">{item.organisation}</span></div>
+                  <h3>{item.title}</h3>
+                  <p className="works-story-description">{item.description}</p>
+                  <div className="works-story-card-footer">
+                    <span className="works-story-location">{item.venue || "Event portfolio"}</span>
+                    <button type="button" className="works-story-open" onClick={() => setSelectedProject(item)}>
+                      <span>Explore project</span><span className="works-story-open-icon" aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                </div>
               </motion.article>
             ))}
           </div>
+          {selectedProject && (
+            <div className="works-project-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProject(null); }}>
+              <section className="works-project-dialog" role="dialog" aria-modal="true" aria-labelledby="works-project-dialog-title">
+                <button type="button" className="works-project-close" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button>
+                <span className="works-project-dialog-kicker">PROJECT STORY · {selectedProject.type}</span>
+                <h3 id="works-project-dialog-title">{selectedProject.title}</h3>
+                <p className="works-project-dialog-description">{selectedProject.description}</p>
+                <div className="works-project-dialog-grid">
+                  <div><span>CLIENT / PARTNER</span><strong>{selectedProject.organisation}</strong></div>
+                  {selectedProject.venue && <div><span>LOCATION</span><strong>{selectedProject.venue}</strong></div>}
+                  <div className="works-project-dialog-contribution"><span>ROYALT’S CREATION CONTRIBUTION</span><strong>{selectedProject.role}</strong></div>
+                </div>
+                {selectedProject.details && <div className="works-project-dialog-facts">{selectedProject.details.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>}
+                {selectedProject.events && <div className="works-project-dialog-events"><span>SELECTED EVENT CONCEPTS</span><div>{selectedProject.events.map((event) => <span key={event}>{event}</span>)}</div></div>}
+              </section>
+            </div>
+          )}
         </div>
       </section>
 
@@ -687,19 +872,8 @@ function ProjectsPage({ navigate }) {
         <div className="content-wrap">
           <div className="client-note-inner"><div><Eyebrow light>EVENTS & COLLABORATIONS</Eyebrow><h2>Good work is built<br /><em>with good people.</em></h2></div><div><p>Every event is made possible by the people, teams and organisations who bring the experience together.</p><a href="/work-together" className="text-link text-link-light" onClick={(e) => handleLink(e, "/work-together")}>Start a project with us</a></div></div>
           <div className="verified-logo-grid">
-            {collaborators.map((item) => {
-              const content = <><img src={item.logo} alt={`${item.name} logo`} loading="lazy" /><span>{item.name}</span></>;
-              return (
-                <div className="verified-logo-wrap" key={item.name}>
-                  {item.url
-                    ? <a className="verified-logo-card" href={item.url} target="_blank" rel="noreferrer">{content}</a>
-                    : <div className="verified-logo-card">{content}</div>}
-                  {item.instagram && <a className="partner-instagram-link" href={item.instagram} target="_blank" rel="noreferrer">Instagram profile</a>}
-                </div>
-              );
-            })}
+            {collaborators.map((item) => { const content = <><img src={item.logo} alt={`${item.name} logo`} loading="lazy" /><span>{item.name}</span></>; return <div className="verified-logo-wrap" key={item.name}>{item.url ? <a className="verified-logo-card" href={item.url} target="_blank" rel="noreferrer">{content}</a> : <div className="verified-logo-card">{content}</div>}{item.instagram && <a className="partner-instagram-link" href={item.instagram} target="_blank" rel="noreferrer">Instagram profile</a>}</div>; })}
           </div>
-          <div className="partner-name-grid partner-name-grid-secondary" aria-label="Additional project names"><span>Abhinava Weddings</span><span>Broka Party</span><span>NCDP Medical Event</span><span>KAS Silicons</span><span>Macware Technologies</span></div>
         </div>
       </section>
     </PageFrame>
@@ -718,7 +892,6 @@ function AboutPage({ navigate }) {
         <article className="story-copy-block"><Eyebrow>WHAT DEFINES US</Eyebrow><h2>More Than What We Do. It’s How We Do It.</h2><p>Every event has its own identity, purpose and audience. Our approach is to understand the vision, bring the right elements together and deliver an experience that feels complete.</p><h3>Creativity</h3><p>We believe every memorable event begins with an original idea. We focus on concepts, themes and creative direction that give every experience its own identity.</p><h3>Planning</h3><p>Strong execution starts with thoughtful planning. From coordination and logistics to artists and operations, every detail matters.</p><h3>Production</h3><p>We bring concepts to life through event production, technical coordination, entertainment, staging and the right creative elements.</p><h3>Execution</h3><p>An idea becomes an experience through execution. Our focus is on teamwork, coordination and attention to detail at every stage of an event.</p></article>
         <article className="story-copy-block"><Eyebrow>OUR PHILOSOPHY</Eyebrow><h2>We Don’t Just Create Events. We Create Experiences That Stay.</h2><p>At Royalt’s Creation, we see every event as an opportunity to create something meaningful.</p><p>We believe in pushing creative boundaries, embracing new ideas, building strong partnerships and continuously raising the standards of what an event can be.</p><p>Our journey is still evolving, our vision continues to grow, and our commitment remains the same: to turn possibilities into experiences that people remember long after the event ends.</p><h3 className="story-manifesto">BEYOND EVENTS. BEYOND EXPECTATIONS. BEYOND ORDINARY.</h3><p><strong>ROYALT’S CREATION</strong></p><p>We Conceptualise. We Curate. We Produce. We Execute.</p></article>
       </div></section>
-      <section className="story-media-section section-pad"><div className="content-wrap"><SectionTitle eyebrow="A FEW MOMENTS FROM OUR JOURNEY" title="The energy behind" accent="the experience." copy="A few real moments from the events and experiences that have shaped our journey." light /><div className="story-media-videos">{[1,2,3].map((n)=><video key={n} controls playsInline preload="metadata"><source src={`/videos/our-story-${n}.mp4`} type="video/mp4" /></video>)}</div></div></section>
     </PageFrame>
   );
 }
@@ -773,7 +946,7 @@ function WorkTogetherPage({ navigate }) {
             <label>Event location<input name="location" type="text" placeholder="City or venue" /></label>
             <label className="form-full">Tell us about your idea *<textarea name="brief" rows="5" placeholder="What are you planning? Approximate audience, event requirements, what support you need..." required /></label>
           </div>
-          <div className="form-submit-row"><p>Your brief opens in WhatsApp so you can review it and press Send. Prefer email? <a href="mailto:info@royaltscreation.com">info@royaltscreation.com</a> or <a href="mailto:royaltscreation@gmail.com">royaltscreation@gmail.com</a>.</p><div className="form-actions"><button type="submit" className="button button-primary" disabled={submitState === "loading"}>{submitState === "loading" ? "Sending…" : "Send enquiry"}</button><a className="button button-secondary" href={`https://wa.me/${site.officialPhoneE164.replace("+", "")}`} target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a></div><p className="form-status" role={submitState === "error" ? "alert" : "status"}>{submitMessage}</p></div>
+          <div className="form-submit-row"><p>Your brief opens in WhatsApp so you can review it and press Send. Prefer email? <a href="mailto:info@royaltscreation.com">info@royaltscreation.com</a>.</p><div className="form-actions"><button type="submit" className="button button-primary" disabled={submitState === "loading"}>{submitState === "loading" ? "Sending…" : "Send enquiry"}</button><a className="button button-secondary" href={`https://wa.me/${site.officialPhoneE164.replace("+", "")}`} target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a></div><p className="form-status" role={submitState === "error" ? "alert" : "status"}>{submitMessage}</p></div>
         </form>
       </div></section>
     </PageFrame>
@@ -785,14 +958,12 @@ function ContactPage({ navigate }) {
   return (
     <PageFrame activePath="/contact" navigate={navigate} className="contact-page">
       <section className="inner-hero contact-inner-hero"><div className="content-wrap"><Eyebrow light>CONTACT & INFORMATION</Eyebrow><div className="inner-hero-row"><h1>Let's make<br /><em>something happen.</em></h1><p>For event enquiries, production requirements, collaborations or general questions, reach out to the Royalt's Creation team.</p></div><div className="inner-hero-foot"><span>WE'RE BASED IN BENGALURU</span><span>CONNECT WITH OUR TEAM</span></div></div></section>
-      <section className="contact-details-section section-pad"><div className="content-wrap"><SectionTitle eyebrow="LET’S CONNECT" title="Your next experience" accent="starts with a conversation." copy="Tell us what you have in mind. Call, message or email our team directly, or share your event brief through the enquiry form." /><div className="contact-primary-actions"><a href="https://wa.me/918618937543" target="_blank" rel="noreferrer" className="contact-action-main"><span>FASTEST WAY TO REACH US</span><strong>Chat on WhatsApp</strong><small>+91 86189 37543 · Official company number</small></a><a href="tel:+918618937543" className="contact-action-secondary"><span>CALL OUR TEAM</span><strong>+91 86189 37543</strong></a><a href="/work-together" onClick={(e)=>handleLink(e,"/work-together")} className="contact-action-secondary"><span>PLAN AN EVENT</span><strong>Send an enquiry</strong></a></div><div className="contact-card-grid contact-card-grid-wide">
-        <a className="contact-info-card" href="mailto:info@royaltscreation.com"><span className="contact-card-index">OFFICIAL EMAIL</span><h3>Royalt’s Creation</h3><strong>info@royaltscreation.com</strong></a>
-        <a className="contact-info-card" href="mailto:royaltscreation@gmail.com"><span className="contact-card-index">ADDITIONAL EMAIL</span><h3>Email</h3><strong>royaltscreation@gmail.com</strong></a>
-        <div className="contact-info-card"><span className="contact-card-index">OFFICIAL COMPANY NUMBER</span><h3>+91 86189 37543</h3><p><a href="tel:+918618937543">Call official number</a></p><strong><a href="https://wa.me/918618937543" target="_blank" rel="noreferrer">WhatsApp official number</a></strong></div>
-        <div className="contact-info-card"><span className="contact-card-index">ADDITIONAL CONTACT</span><h3>+91 80922 62811</h3><p><a href="tel:+918092262811">Call additional number</a></p><strong><a href="https://wa.me/918092262811" target="_blank" rel="noreferrer">WhatsApp additional number</a></strong></div>
+      <section className="contact-details-section section-pad"><div className="content-wrap"><SectionTitle eyebrow="LET’S CONNECT" title="Your next experience" accent="starts with a conversation." copy="Tell us what you have in mind. Call, message or email our team directly, or share your event brief through the enquiry form." /><div className="contact-primary-actions"><div className="contact-action-main"><span>CONTACT OUR TEAM</span><strong className="contact-stacked-details"><span>+91 86189 37543</span><span>+91 80922 62811</span><span>GSTIN: 29QBXPS9514M2ZX</span></strong></div><a href="/work-together" onClick={(e)=>handleLink(e,"/work-together")} className="contact-action-secondary"><span>PLAN AN EVENT</span><strong>Send an enquiry</strong></a></div><div className="contact-card-grid contact-card-grid-wide">
+        <a className="contact-info-card" href="mailto:info@royaltscreation.com"><span className="contact-card-index">EMAIL</span><h3>Royalt’s Creation</h3><strong>info@royaltscreation.com</strong></a>
+        <div className="contact-info-card"><span className="contact-card-index">PHONE</span><h3>Contact numbers</h3><strong className="contact-stacked-details"><span>+91 86189 37543</span><span>+91 80922 62811</span><span>GSTIN: 29QBXPS9514M2ZX</span></strong></div>
         <a className="contact-info-card" href="https://www.instagram.com/royalts.experiences/" target="_blank" rel="noreferrer"><span className="contact-card-index">INSTAGRAM</span><h3>Follow along</h3><strong>@royalts.experiences</strong></a>
       </div></div></section>
-      <section className="business-info-section section-pad"><div className="content-wrap business-info-layout"><div><Eyebrow light>BUSINESS INFORMATION</Eyebrow><h2>Rooted in Bengaluru.<br /><em>Ready to create anywhere.</em></h2></div><div className="business-info-list"><div><span>BUSINESS NAME</span><strong>Royalt's Creation</strong></div><div><span>ESTABLISHED</span><strong>2025</strong></div><div><span>BASE</span><strong>Bengaluru, Karnataka, India</strong></div><div><span>OFFICIAL EMAIL</span><strong>info@royaltscreation.com</strong></div><div><span>ADDITIONAL EMAIL</span><strong>royaltscreation@gmail.com</strong></div><div><span>OFFICIAL COMPANY NUMBER</span><strong>+91 86189 37543</strong></div><div><span>ADDITIONAL NUMBER</span><strong>+91 80922 62811</strong></div><div><span>WEBSITE</span><strong>royaltscreation.com</strong></div></div></div></section>
+      <section className="business-info-section section-pad"><div className="content-wrap business-info-layout"><div><Eyebrow light>BUSINESS INFORMATION</Eyebrow><h2>Rooted in Bengaluru.<br /><em>Ready to create anywhere.</em></h2></div><div className="business-info-list"><div><span>BUSINESS NAME</span><strong>Royalt's Creation</strong></div><div><span>ESTABLISHED</span><strong>2023</strong></div><div><span>BASE</span><strong>Bengaluru, Karnataka, India</strong></div><div><span>OFFICIAL EMAIL</span><strong>info@royaltscreation.com</strong></div><div><span>CONTACT NUMBERS</span><strong className="contact-stacked-details"><span>+91 86189 37543</span><span>+91 80922 62811</span></strong></div><div><span>GSTIN</span><strong>29QBXPS9514M2ZX</strong></div></div></div></section>
       <section className="contact-final-cta"><div className="content-wrap"><Eyebrow light>LET’S MAKE IT HAPPEN</Eyebrow><h2>Planning something<br /><em>worth bringing to life?</em></h2><p>Share your idea, date and requirements. We’ll take it from there.</p><a href="/work-together" className="button button-primary" onClick={(e) => handleLink(e, "/work-together")}>Start your event enquiry</a></div></section>
     </PageFrame>
   );
@@ -804,7 +975,7 @@ function App() {
   useEffect(() => { if (window.location.pathname === "/projects" || window.location.pathname === "/projects/") window.history.replaceState({}, "", "/our-works"); }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { setShowIntro(false); sessionStorage.setItem("royalts-intro-seen", "1"); }, 800);
+    const timer = window.setTimeout(() => { setShowIntro(false); sessionStorage.setItem("royalts-intro-seen", "1"); }, 2500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -815,13 +986,17 @@ function App() {
   }, []);
 
   const navigate = (to) => {
-    const [pathname, hash] = to.split("#");
-    const nextPath = cleanPath(pathname || "/");
-    const nextUrl = `${nextPath}${hash ? `#${hash}` : ""}`;
-    if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
+    // Keep query parameters (for example ?service=...) in the URL while
+    // resolving the React page from the pathname only.
+    const target = new URL(to, window.location.origin);
+    const nextPath = cleanPath(target.pathname || "/");
+    const nextUrl = `${nextPath}${target.search}${target.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentUrl !== nextUrl) {
       window.history.pushState({}, "", nextUrl);
     }
     setPath(nextPath);
+    const hash = target.hash.slice(1);
     if (hash) {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }));

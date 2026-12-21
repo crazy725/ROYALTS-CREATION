@@ -1,3 +1,4 @@
+
 export const site = {
   companyName: "Royalt’s Creation",
   tagline: "Creating Experiences That Bring People Together",
@@ -9,6 +10,7 @@ export const site = {
   additionalEmail: "royaltscreation@gmail.com",
   instagramUrl: "https://www.instagram.com/royalts.experiences/",
   siteUrl: "https://royaltscreation.com",
-  foundingYear: "2025",
+  foundingYear: "2023",
   verifiedFootage: false,
 };
+
